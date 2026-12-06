@@ -11,14 +11,14 @@ steps:
   - label: ":hammer: Build and test (node)"
     key: build
     agents:
-      queue: mac-studio-linux
+      queue: ryzen-linux
     plugins:
       - docker#v5.13.0:
           image: "node:22-bookworm"
-          # The fleet is Apple silicon. Without this, docker resolves a
-          # multi-arch tag to linux/amd64 and runs the whole step emulated (with
-          # a warning, and native modules built for the wrong architecture).
-          platform: linux/arm64
+          # The fleet is x86_64. Without this, docker may resolve a multi-arch
+          # tag to linux/arm64 and run the whole step under QEMU (with a
+          # warning, and native modules built for the wrong architecture).
+          platform: linux/amd64
           workdir: /workdir
     commands:
       - |
@@ -40,21 +40,21 @@ steps:
       - build
     if: build.branch == "main"
     agents:
-      queue: mac-studio-linux
+      queue: ryzen-linux
     plugins:
       - docker#v5.13.0:
           image: "mcr.microsoft.com/playwright:v1.63.0-jammy@sha256:167d0506cfbe3c294fb214b2d11737326eeee028aa611fa1ba538e5057675847"
-          # The fleet is Apple silicon. Without this, docker resolves a
-          # multi-arch tag to linux/amd64 and runs the whole step emulated (with
-          # a warning, and native modules built for the wrong architecture).
-          platform: linux/arm64
+          # The fleet is x86_64. Without this, docker may resolve a multi-arch
+          # tag to linux/arm64 and run the whole step under QEMU (with a
+          # warning, and native modules built for the wrong architecture).
+          platform: linux/amd64
           workdir: /workdir
           environment:
             - CHROME_PATH
     # CHROME_PATH must be listed as a NAME in the plugin's environment: above.
     # A step-level env: value never enters the container.
     env:
-      CHROME_PATH: /ms-playwright/chromium-1243/chrome-linux-arm64/chrome
+      CHROME_PATH: /ms-playwright/chromium-1243/chrome-linux64/chrome
     commands:
       - |
         PINNED="$$(node -p "require('./package.json').packageManager || ''" | sed -e 's/^npm@//')"
@@ -70,7 +70,7 @@ steps:
     depends_on:
       - build
     agents:
-      queue: mac-studio-linux
+      queue: ryzen-linux
     env:
       SMOKE_IMAGE: gallery-smoke
     commands:
@@ -115,7 +115,7 @@ steps:
       - docker_smoke
     if: build.branch == "main"
     agents:
-      queue: mac-studio-linux
+      queue: ryzen-linux
     env:
       IMAGE: ghcr.io/nickbrett1/gallery
       CACHE_REF: ghcr.io/nickbrett1/gallery:buildcache
