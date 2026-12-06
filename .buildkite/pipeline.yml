@@ -11,7 +11,7 @@ steps:
   - label: ":hammer: Build and test (node)"
     key: build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "node:22-bookworm"
@@ -40,7 +40,7 @@ steps:
       - build
     if: build.branch == "main"
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "mcr.microsoft.com/playwright:v1.63.0-jammy@sha256:167d0506cfbe3c294fb214b2d11737326eeee028aa611fa1ba538e5057675847"
@@ -70,7 +70,7 @@ steps:
     depends_on:
       - build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     env:
       SMOKE_IMAGE: gallery-smoke
     commands:
@@ -115,7 +115,7 @@ steps:
       - docker_smoke
     if: build.branch == "main"
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     env:
       IMAGE: ghcr.io/nickbrett1/gallery
       CACHE_REF: ghcr.io/nickbrett1/gallery:buildcache
